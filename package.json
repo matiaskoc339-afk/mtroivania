@@ -1,0 +1,26 @@
+{
+  "name": "hell-mortis",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "tsc --noEmit && vite build",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "node tests/browser.mjs",
+    "portable": "npm run build && node tools/portable.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0",
+    "@fontsource/cinzel": "5.2.8",
+    "@fontsource/cormorant-garamond": "5.2.8",
+    "@fontsource/barlow": "5.2.8"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.0",
+    "playwright-core": "^1.56.1",
+    "esbuild": "^0.25.12"
+  }
+}

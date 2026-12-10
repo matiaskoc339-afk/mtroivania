@@ -1,0 +1,455 @@
+// Index zero is reserved for the human body. Distances use world pixels.
+export type Move =
+  | 'claw'
+  | 'double'
+  | 'orb'
+  | 'burst'
+  | 'bite'
+  | 'rush'
+  | 'ambush'
+  | 'blink'
+  | 'web'
+  | 'cry'
+  | 'root'
+  | 'lash'
+  | 'sword'
+  | 'guard'
+  | 'arrow'
+  | 'volley'
+  | 'bell'
+  | 'quake'
+  | 'seal'
+  | 'ward'
+  | 'drain'
+  | 'shovel'
+  | 'earth'
+  | 'chain'
+  | 'pull'
+  | 'crawl'
+  | 'dive'
+  | 'stone'
+  | 'shield'
+  | 'fist'
+  | 'rubble'
+  | 'wing'
+  | 'feather'
+  | 'axe';
+export interface Species {
+  id: number;
+  name: string;
+  hp: number;
+  enemyDamage: number;
+  damage: number;
+  speed: number;
+  duration: number;
+  cooldown: number;
+  height: number;
+  bodyWidth: number;
+  basic: Move;
+  special: Move;
+  pattern: Move[];
+  trait: string;
+  description: string;
+  blood: number;
+}
+type Row = [
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  Move,
+  Move,
+  Move[],
+  string,
+  string,
+  number,
+];
+const entries: Row[] = [
+  [
+    'Condenado Hueco',
+    20,
+    8,
+    12,
+    105,
+    30,
+    25,
+    39,
+    18,
+    'claw',
+    'double',
+    ['claw', 'double'],
+    '+5 % de daño humano.',
+    'Garras rápidas. El especial encadena dos golpes.',
+    28,
+  ],
+  [
+    'Alma Errante',
+    20,
+    6,
+    12,
+    100,
+    30,
+    30,
+    38,
+    18,
+    'orb',
+    'burst',
+    ['orb', 'burst'],
+    '+5 % de velocidad de asimilación.',
+    'Orbes lentos. La descarga cubre un abanico. Mantén salto para suspenderte brevemente.',
+    30,
+  ],
+  [
+    'Sabueso del Olvido',
+    30,
+    9,
+    14,
+    150,
+    25,
+    30,
+    27,
+    30,
+    'bite',
+    'rush',
+    ['rush', 'bite'],
+    '+5 % de velocidad.',
+    'Mordisco veloz y embestida. Puede saltar hacia su presa.',
+    38,
+  ],
+  [
+    'Acechador de Niebla',
+    35,
+    12,
+    18,
+    130,
+    25,
+    35,
+    45,
+    17,
+    'claw',
+    'blink',
+    ['blink', 'ambush'],
+    '+8 % de distancia de esquiva.',
+    'Cortes de garra y un avance intangible.',
+    44,
+  ],
+  [
+    'Araña de las Almas',
+    30,
+    8,
+    15,
+    115,
+    35,
+    35,
+    26,
+    32,
+    'bite',
+    'web',
+    ['web', 'bite'],
+    '+5 % de daño contra objetivos inmovilizados.',
+    'Atrapa a distancia con seda antes de morder.',
+    38,
+  ],
+  [
+    'Lamentadora',
+    30,
+    10,
+    18,
+    90,
+    25,
+    40,
+    43,
+    18,
+    'cry',
+    'burst',
+    ['cry', 'burst'],
+    '+5 % de alcance espiritual.',
+    'El grito interrumpe en un radio amplio. La descarga alcanza a distancia.',
+    43,
+  ],
+  [
+    'Enraizado',
+    50,
+    14,
+    20,
+    65,
+    30,
+    40,
+    51,
+    26,
+    'lash',
+    'root',
+    ['root', 'lash'],
+    '+5 % de resistencia al retroceso.',
+    'Azote de raíz y trampa que brota bajo la víctima.',
+    52,
+  ],
+  [
+    'Caballero Olvidado',
+    50,
+    15,
+    20,
+    85,
+    35,
+    40,
+    46,
+    22,
+    'sword',
+    'guard',
+    ['guard', 'sword', 'rush'],
+    '+5 % de resistencia física.',
+    'El escudo protege el frente y devuelve un contraataque.',
+    55,
+  ],
+  [
+    'Arquero sin Ojos',
+    25,
+    12,
+    20,
+    100,
+    30,
+    35,
+    39,
+    18,
+    'arrow',
+    'volley',
+    ['arrow', 'volley'],
+    '+5 % de daño a distancia.',
+    'Flechas rectas y una descarga parabólica múltiple.',
+    43,
+  ],
+  [
+    'Campanero Fúnebre',
+    60,
+    18,
+    24,
+    65,
+    25,
+    45,
+    53,
+    29,
+    'bell',
+    'quake',
+    ['bell', 'quake'],
+    '+5 % de duración del noqueo.',
+    'Campanada pesada y dos ondas que recorren el suelo.',
+    65,
+  ],
+  [
+    'Monje Condenado',
+    40,
+    16,
+    22,
+    90,
+    30,
+    45,
+    43,
+    19,
+    'orb',
+    'ward',
+    ['seal', 'orb', 'ward'],
+    '−5 % de espera por transformación.',
+    'Proyectiles espirituales y barrera temporal con sello ofensivo.',
+    54,
+  ],
+  [
+    'Devorador de Recuerdos',
+    50,
+    15,
+    23,
+    105,
+    25,
+    45,
+    36,
+    28,
+    'bite',
+    'drain',
+    ['bite', 'drain'],
+    'Recupera 3 PV humanos por ejecución.',
+    'Absorbe vitalidad al acertar el especial. Solo restaura el cuerpo actual.',
+    59,
+  ],
+  [
+    'Sepulturero Eterno',
+    45,
+    14,
+    22,
+    90,
+    30,
+    40,
+    47,
+    20,
+    'shovel',
+    'earth',
+    ['shovel', 'earth', 'root'],
+    '+5 % de daño contra enemigos terrestres.',
+    'Pala ascendente y terrón que deja una trampa al caer.',
+    52,
+  ],
+  [
+    'Encadenado',
+    70,
+    20,
+    26,
+    75,
+    25,
+    50,
+    56,
+    31,
+    'chain',
+    'pull',
+    ['chain', 'pull', 'quake'],
+    '+5 % de retroceso infligido.',
+    'Barre con las cadenas. El gancho acerca a la presa.',
+    72,
+  ],
+  [
+    'Reptante de los Difuntos',
+    40,
+    13,
+    24,
+    140,
+    25,
+    40,
+    22,
+    34,
+    'crawl',
+    'rush',
+    ['rush', 'crawl'],
+    '+5 % de daño en movimiento.',
+    'Perfil bajo, mordida ascendente y carga rasante.',
+    48,
+  ],
+  [
+    'Gárgola del Silencio',
+    55,
+    18,
+    28,
+    110,
+    25,
+    50,
+    45,
+    25,
+    'claw',
+    'dive',
+    ['dive', 'stone'],
+    '+8 % de daño aéreo.',
+    'Salto de ataque con picado y fragmentos al aterrizar.',
+    65,
+  ],
+  [
+    'Centinela Hueco',
+    80,
+    22,
+    32,
+    55,
+    25,
+    55,
+    62,
+    31,
+    'shield',
+    'guard',
+    ['guard', 'shield', 'quake'],
+    '+5 % de resistencia espiritual.',
+    'Escudazo pesado y guardia frontal con réplica.',
+    82,
+  ],
+  [
+    'Coloso del Olvido',
+    100,
+    30,
+    40,
+    45,
+    20,
+    65,
+    70,
+    40,
+    'fist',
+    'rubble',
+    ['fist', 'quake', 'rubble'],
+    '+8 % de vida máxima.',
+    'Puños de piedra. Arroja escombros que provocan un impacto sísmico.',
+    105,
+  ],
+];
+export const species: Species[] = entries.map(
+  (
+    [
+      name,
+      hp,
+      enemyDamage,
+      damage,
+      speed,
+      duration,
+      cooldown,
+      height,
+      bodyWidth,
+      basic,
+      special,
+      pattern,
+      trait,
+      description,
+      blood,
+    ],
+    i
+  ) => ({
+    id: i + 1,
+    name,
+    hp,
+    enemyDamage,
+    damage,
+    speed: speed / 100,
+    duration,
+    cooldown,
+    height,
+    bodyWidth,
+    basic,
+    special,
+    pattern,
+    trait,
+    description,
+    blood,
+  })
+);
+export const beast = (id: number) => species[id - 1];
+export const bosses = [
+  {
+    id: 19,
+    name: 'Caballero sin Juramento',
+    hp: 200,
+    height: 67,
+    width: 32,
+    damage: 16,
+    reward: 350,
+    patterns: [['guard', 'sword', 'rush', 'dive', 'double']],
+  },
+  {
+    id: 20,
+    name: 'Verdugo sin Rostro',
+    hp: 300,
+    height: 83,
+    width: 38,
+    damage: 19,
+    reward: 570,
+    patterns: [['axe', 'pull', 'dive', 'rush', 'quake']],
+  },
+  {
+    id: 21,
+    name: 'Aporion, el Guardián del Olvido',
+    hp: 600,
+    height: 100,
+    width: 42,
+    damage: 21,
+    reward: 900,
+    patterns: [
+      ['chain', 'wing', 'quake', 'rush'],
+      ['feather', 'dive', 'volley', 'wing'],
+      ['rush', 'feather', 'dive', 'chain', 'quake'],
+    ],
+  },
+] as const;
