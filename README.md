@@ -4,6 +4,10 @@
 
 Un metroidvania de acción para navegador de escritorio. Un joven despierta a orillas del Aqueronte con un poder que le permite tomar el cuerpo de las criaturas que derrota. El capítulo recorre el Limbo hasta la Puerta de Lujuria.
 
+## Actualización del Limbo
+
+La primera entrega de la versión 2.0 reconstruye la Escalinata de Sal, las Salinas Grises y la Casa de la Sal. En la Escalinata, sube hasta la puerta de la playa. En las Salinas, busca la entrada elevada de la casa. Su desván permite abrir un paso de vuelta. Pulsa **M** para consultar el plano, usa la rueda para acercarte y arrástralo para recorrerlo. El alcance, las capturas y los resultados de pruebas están en [PROGRESO_V2.md](PROGRESO_V2.md).
+
 ## Jugar
 
 [Descarga HELL-MORTIS.html](https://raw.githubusercontent.com/matiaskoc339-afk/mtroivania/main/HELL-MORTIS.html) o extrae el ZIP del repositorio. Abre **HELL-MORTIS.html** en un navegador de escritorio con teclado y ratón. Este archivo contiene el motor, los gráficos, las fuentes y el audio sintetizado. Para jugar desde un servidor local, usa el proyecto que se describe a continuación o sirve la carpeta compilada con `python -m http.server 3000 --directory dist` y abre `http://localhost:3000`.

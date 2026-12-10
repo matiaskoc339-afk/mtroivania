@@ -35,6 +35,7 @@ export interface Surface {
   y: number;
   w: number;
   solid?: boolean;
+  depth?: number;
   lift?: boolean;
 }
 export interface Spawn {
@@ -110,7 +111,7 @@ const plans: Plan[] = [
     380,
     2,
     2,
-    '240/38/95 360/76/104 520/106/105 675/56/86',
+    '210/38/100 325/76/115 468/114/214 696/58/90',
     '',
     '',
   ],
@@ -143,7 +144,7 @@ const plans: Plan[] = [
     370,
     5,
     2,
-    '175/48/105 345/92/135 558/65/110',
+    '170/46/112 298/92/228 548/50/103',
     '',
     '2/368/2 1/562 3/729',
   ],
@@ -154,9 +155,9 @@ const plans: Plan[] = [
     360,
     5,
     1,
-    '198/54/120 384/98/125',
+    '136/48/92 288/98/360 214/146/87 346/191/266',
     '',
-    '1/312 2/452/2',
+    '1/352 2/452/2',
   ],
   [
     'Dientes del Estuario',
@@ -795,6 +796,10 @@ export const rooms: Room[] = plans.map(
     };
   }
 );
+// Built floors share collision dimensions with the visible masonry.
+for (const [id, index, depth] of [[2, 2, 23], [5, 1, 18], [6, 1, 18], [6, 3, 16]]) {
+  Object.assign(rooms[id].platforms[index], { solid: true, depth });
+}
 function connect(
   a: number,
   b: number,
@@ -837,7 +842,8 @@ path([
 ]);
 path([36, 37, 38, 40]);
 path([66, 67]);
-connect(5, 6, 230, 'left');
+connect(5, 6, 410, 'left', { ay: 92 });
+connect(2, 6, 565, 533, { ay: 114, by: 191, key: 'lever-salt', reverse: true });
 connect(11, 12, 710, 'left');
 connect(14, 15, 623, 'left');
 connect(15, 16, 'right', 'left');
@@ -855,8 +861,9 @@ connect(53, 54, 490, 'left');
 connect(58, 59, 423, 'left');
 connect(62, 63, 690, 'left');
 connect(65, 66, 724, 'left', { ay: 209, gate: 'wings' });
-// Three exit landings make the climb part of traversing these chambers.
+// Elevated exit landings make the climb part of traversing these chambers.
 for (const [from, to, x, elevation] of [
+  [2, 3, 642, 114],
   [23, 24, 250, 304],
   [42, 43, 756, 180],
   [55, 56, 699, 198],

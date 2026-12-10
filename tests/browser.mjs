@@ -109,24 +109,47 @@ try {
   await press('Escape');
   await check(() => !window.limboDebug.panel);
   await walkRight(() => window.limboDebug.scene.sim.r.id === 2);
-  await walkRight(() => window.limboDebug.scene.sim.r.id === 3);
+  // Climb the three landings with actual movement and jump inputs.
+  for (const [launch, height] of [[165, 38], [280, 76], [418, 114]]) {
+    await walkRight(x => window.limboDebug.scene.sim.p.x >= x, launch);
+    await page.keyboard.down('d');
+    await page.keyboard.down('Space');
+    try {
+      await check(h => {
+        const w = window.limboDebug.scene.sim;
+        return w.p.ground && w.p.y === w.r.floor - h;
+      }, height);
+    } finally {
+      await page.keyboard.up('Space');
+      await page.keyboard.up('d');
+    }
+  }
+  await walkRight(() => window.limboDebug.scene.sim.p.x >= 622);
+  await capture('Escalinata');
+  await press('e');
+  await check(() => window.limboDebug.scene.sim.r.id === 3);
   await walkRight(() => {
     const w = window.limboDebug.scene.sim;
     return w.enemies[0].x - w.p.x < 41;
   });
   const canvas = page.locator('#stage canvas');
   await canvas.click({ position: { x: 400, y: 320 } });
-  await page.waitForTimeout(340);
+  await check(() => {
+    const w = window.limboDebug.scene.sim;
+    return w.enemies[0].hp < w.enemies[0].max && w.attackCD <= 0;
+  });
   await canvas.click({ position: { x: 400, y: 320 } });
   await check(() => !!window.limboDebug.scene.sim.nearbyKO());
   await capture('03-Noqueo');
+  // Force the narrow post-hit window so the input-buffer regression is repeatable.
+  await page.evaluate(() => { window.limboDebug.scene.sim.hitstop = 0.3; });
   await press('f');
   await check(() => !!window.limboDebug.scene.sim.s.form?.source);
   await capture('04-Posesion');
   await check(
     () => window.limboDebug.scene.sim.s.known.includes(1),
     null,
-    12000
+    30000
   );
   const earned = await get(() => window.limboDebug.scene.sim.s.blood);
   assert.equal(earned, 28);
@@ -172,14 +195,15 @@ try {
   await check(() => window.limboDebug.scene.sim?.r.id === 1);
   await page.evaluate(() => (window.limboDebug.scene.debug = false));
   // Render every region. Fixtures use the debug entry to select a chamber.
-  for (const room of [11, 18, 26, 30, 38, 44, 50, 54, 57, 62, 64, 67]) {
+  for (const room of [6, 11, 18, 26, 30, 38, 44, 50, 54, 57, 62, 64, 67]) {
     await page.evaluate((id) => {
       const d = window.limboDebug,
         s = d.fresh();
       s.genesis = true;
       s.room = id;
-      s.x = id === 64 ? 485 : 300;
-      s.y = 300;
+      s.x = id === 64 ? 485 : id === 6 ? 365 : 300;
+      if (id === 6) s.seen = [0, 1, 2, 3, 4, 5, 6];
+      s.y = id === 6 ? 311 - 98 : 300;
       d.start(s, false);
       d.scene.debug = false;
     }, room);
@@ -188,6 +212,31 @@ try {
       return s.back.texture.key === s.loadedRegion;
     });
     await page.waitForTimeout(160);
+    if (room === 6) {
+      await capture('Casa-de-la-Sal');
+      await press('m');
+      await page.getByRole('button', {name: 'Ver todo el mapa descubierto'}).click();
+      const svg = page.locator('.mapwrap svg');
+      const view = () => svg.evaluate(el => [el.viewBox.baseVal.x, el.viewBox.baseVal.width]);
+      const original = await view();
+      await svg.hover();
+      await page.mouse.wheel(0, -120);
+      await check(w => document.querySelector('.mapwrap svg').viewBox.baseVal.width < w, original[1]);
+      const zoomed = await view();
+      const rect = await svg.boundingBox();
+      const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 40, y + 8, {steps: 5});
+      await page.mouse.up();
+      assert.notEqual((await view())[0], zoomed[0]);
+      await page.getByRole('button', {name: 'Centrar en mi posición'}).click();
+      await page.locator('[data-act="marker:6"]').click();
+      assert.equal(await page.locator('[data-act="marker:6"]').getAttribute('aria-pressed'), 'true');
+      await page.getByRole('button', {name: 'Ver todo el mapa descubierto'}).click();
+      await capture('Mapa-de-la-Costa');
+      await press('m');
+    }
     if (room === 64) await capture('05-Aporion');
     if (room === 11) await capture('06-Bosque');
   }

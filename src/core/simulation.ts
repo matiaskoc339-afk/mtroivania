@@ -19,7 +19,7 @@ import {
   worn,
   type State,
 } from './state';
-import { approach, clamp, physics, type Body } from './physics';
+import { approach, clamp, clearBody, fitsBody, physics, type Body } from './physics';
 import {
   floating,
   guardMove,
@@ -119,6 +119,7 @@ const snapshotFields = [
   'hurt',
   'entryLock',
   'lastSafe',
+  'lastSafeY',
   'bossActive',
   'transformFX',
   'playerDive',
@@ -169,6 +170,7 @@ export class Simulation {
   playerDive = false;
   blocked = false;
   lastSafe = 80;
+  lastSafeY = 0;
   bossActive = false;
   transformFX = 0;
   pending: { move: Move; amount: number; at: number; extra: boolean } | null =
@@ -184,6 +186,8 @@ export class Simulation {
       Array.isArray(snap.shots)
     ) {
       this.p = { ...snap.player };
+      clearBody(this.p, this.r);
+      this.sync();
       this.enemies = snap.enemies.map((e) => ({ ...e }));
       this.shots = snap.shots.map((p) => ({ ...p }));
       this.pending = snap.pending ? { ...snap.pending } : null;
@@ -255,7 +259,9 @@ export class Simulation {
     this.s.room = id;
     add(this.s.seen, id);
     Object.assign(this.p, { x, y, vx: 0, vy: 0, ground: false });
-    this.lastSafe = x;
+    clearBody(this.p, this.r);
+    this.lastSafe = this.p.x;
+    this.lastSafeY = this.p.y;
     this.sync();
     this.activeTime = 0;
     this.entryLock = 0.32;
@@ -1227,11 +1233,11 @@ export class Simulation {
   tick(dt: number, input: Input) {
     if (this.blocked || this.death) return;
     this.time += dt;
-    this.activeTime += dt;
     if (this.hitstop > 0) {
       this.hitstop -= dt;
       return;
     }
+    this.activeTime += dt;
     const s = this.s,
       p = this.p;
     const timed = [
@@ -1264,7 +1270,10 @@ export class Simulation {
       if (input.tap(('slot' + (i + 1)) as Action)) s.slot = i;
     if (input.tap('possess')) this.useSoul();
     if (input.tap('transform')) {
-      if (transform(s)) this.genesis();
+      const selected = beast(s.equipped[s.slot]);
+      if (!s.form && selected && !fitsBody(this.r, p.x, p.y, selected.bodyWidth, selected.height))
+        this.emit('hint', 'El cuerpo necesita más espacio.');
+      else if (transform(s)) this.genesis();
       else
         this.emit(
           'hint',
@@ -1277,8 +1286,12 @@ export class Simulation {
     }
     if (input.tap('cancel') && s.form) this.release();
     const b = s.form ? beast(s.form.kind) : null;
-    p.h = b?.height ?? 46;
-    p.w = b?.bodyWidth ?? 19;
+    const height = b?.height ?? 46, width = b?.bodyWidth ?? 19;
+    if (p.h !== height || p.w !== width) {
+      p.h = height;
+      p.w = width;
+      clearBody(p, this.r);
+    }
     const axis = Number(input.held('right')) - Number(input.held('left'));
     if (axis && this.dodge <= 0 && this.attack <= 0) p.facing = axis;
     if (input.tap('dodge') && this.dodgeCD <= 0 && this.root <= 0) {
@@ -1342,7 +1355,10 @@ export class Simulation {
       const safe = this.r.platforms.find(
         (q) => q.solid && p.x > q.x + 18 && p.x < q.x + q.w - 18 && p.y === q.y
       );
-      if (safe) this.lastSafe = p.x;
+      if (safe) {
+        this.lastSafe = p.x;
+        this.lastSafeY = p.y;
+      }
       if (Math.abs(p.vx) > 55) {
         this.stepClock -= dt;
         if (this.stepClock <= 0) {
@@ -1353,7 +1369,8 @@ export class Simulation {
     }
     if (p.y > this.r.height + 52) {
       p.x = this.lastSafe;
-      p.y = this.r.floor - 1;
+      p.y = this.lastSafeY;
+      clearBody(p, this.r);
       p.vx = p.vy = 0;
       this.iframes = 0;
       this.hitPlayer(12, 0, 'fist');

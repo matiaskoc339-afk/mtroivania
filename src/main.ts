@@ -28,7 +28,7 @@ import { beast, bosses } from './data/bestiary';
 import { relics, fragments, quests, techniques } from './data/items';
 import { rooms, regions } from './data/world';
 import { icon } from './ui/icons';
-import { renderMap } from './ui/map';
+import { bindMap, miniMap, renderMap } from './ui/map';
 const el = (id: string) => document.getElementById(id)!;
 const title = el('title'),
   hudNode = el('hud'),
@@ -238,8 +238,9 @@ function show(k: string) {
         rooms.length +
         ' habitaciones</span></div>' +
         renderMap(s(), mapOverview),
-      true
+      true, true, 'map-panel'
     );
+    bindMap(overlay.querySelector('.mapwrap svg')!);
   }
   if (k === 'quit')
     frame(
@@ -714,7 +715,7 @@ function doAction(act: string) {
         st.markers = st.markers.filter((x) => x !== id);
       else st.markers.push(id);
     }
-    show('map');
+    overlay.querySelector(`[data-act="marker:${id}"]`)?.setAttribute('aria-pressed', String(st.markers.includes(id)));
     return;
   }
   if (!shrine || panel !== 'shrine') return;
@@ -1004,6 +1005,11 @@ function hud(sim: Simulation) {
     ko?.uid,
     tutorial,
   ].join('|');
+  const dot = document.querySelector('#mini-position');
+  if (dot) {
+    dot.setAttribute('cx', String(sim.p.x));
+    dot.setAttribute('cy', String(sim.p.y - sim.p.h / 2));
+  }
   if (knot === lastHUD) return;
   lastHUD = knot;
   const bar = (pct: number, c = '') =>
@@ -1077,7 +1083,7 @@ function hud(sim: Simulation) {
       regions[sim.r.region] +
       '</span><b>' +
       sim.r.name +
-      '</b></div></div>' +
+      '</b>' + miniMap(sim.r, st, sim.p.x, sim.p.y - sim.p.h / 2) + '</div></div>' +
       '<div class="hudbottom"><div class="slots">' +
       slotUI +
       (st.equipped[st.slot] && !form

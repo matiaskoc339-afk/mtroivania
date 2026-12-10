@@ -411,7 +411,7 @@ test('Geografía conectada con posiciones y habitantes únicos y rutas reversibl
         .filter((d) => d.key?.startsWith('lever'))
         .map((d) => d.key)
     ).size,
-    5
+    6
   );
 });
 test('Economía cerrada cubre todas las compras del capítulo', () => {

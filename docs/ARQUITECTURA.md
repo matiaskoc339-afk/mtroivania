@@ -34,3 +34,9 @@ Asigna identificadores nuevos y estables a habitaciones, especies, guardianes, r
 ## Carga y rendimiento
 
 Las ocho ilustraciones regionales se solicitan al entrar por primera vez en un entorno que las utiliza. Las siluetas, poses de combate y elementos compartidos se cargan al inicio. Solo la habitación activa mantiene IA y colisiones. Los proyectiles se reutilizan y las partículas tienen un límite. El tamaño lógico es 704 × 396, con ajuste proporcional a la ventana. La simulación se detiene al abrir un menú o perder el foco.
+
+## Geometría costera de la primera entrega 2.0
+
+Cada pieza sólida admite una profundidad. Su coronación, sus flancos y su cara inferior intervienen en el barrido del cuerpo. En cada paso se resuelve el primer contacto y se proyecta el movimiento restante sobre la cara alcanzada. En los ascensores se calcula el desplazamiento relativo durante el paso. El punto seguro incluye altura. El ancho del cuerpo para el desplazamiento y las ventanas de daño de los ataques siguen caminos independientes.
+
+El plano y el minimapa leen las salas, plataformas, puntos de paso y cerrojos de la simulación. El plano combina la posición regional con la escala física de cada sala. Una puerta interior se proyecta hacia el borde que da a su destino. La cartografía indica la posición relativa de los pies, el relieve y las conexiones descubiertas. La cámara mantiene una franja vertical de seguimiento y anticipa el desplazamiento horizontal. Los dos recursos costeros de pixel art se regeneran con `python3 tools/salt_architecture.py` y Pillow.

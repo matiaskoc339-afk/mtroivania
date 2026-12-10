@@ -191,11 +191,12 @@ test('Ruta principal continua, desde el muelle hasta la Puerta de Lujuria', () =
     }
     const door = w.r.doors.find((d) => d.to === route[leg + 1])!;
     const elevated: Record<number, number[]> = {
+      2: [250, 378, 510],
       23: [152, 307, 459, 609, 421, 251],
       42: [207, 363, 540, 722],
       55: [180, 369, 567, 699],
     };
-    const tops = w.r.platforms.filter((p) => !p.solid && !p.lift);
+    const tops = w.r.platforms.filter((p) => p.y < w.r.floor && !p.lift);
     const waypoints = elevated[id] ?? [];
     for (let stage = 0; stage < waypoints.length; stage++) {
       const target = tops[stage],

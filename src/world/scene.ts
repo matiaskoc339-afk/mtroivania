@@ -7,7 +7,7 @@ import { beast, bosses } from '../data/bestiary';
 import { rooms, backdrops, type Feature } from '../data/world';
 import { spriteHeights } from '../data/spriteHeights';
 import { colorFor } from '../core/combat';
-import { clamp, liftY } from '../core/physics';
+import { clamp, depthOf, liftY } from '../core/physics';
 import { worn, type State } from '../core/state';
 const W = 704,
   H = 396;
@@ -84,6 +84,8 @@ export class LimboScene extends Phaser.Scene {
       });
     for (const key of [
       'stone',
+      'salt-arcade',
+      'salt-house',
       'timber',
       'shrine',
       'door',
@@ -149,7 +151,7 @@ export class LimboScene extends Phaser.Scene {
     return o;
   }
   backdrop() {
-    const key = backdrops[this.sim.r.region];
+    const key = this.sim.r.id === 6 ? 'village' : backdrops[this.sim.r.region];
     if (this.loadedRegion === key) return;
     this.loadedRegion = key;
     const apply = () => {
@@ -180,6 +182,11 @@ export class LimboScene extends Phaser.Scene {
     this.camX = clamp(this.sim.p.x - W * 0.42, 0, Math.max(0, r.width - W));
     this.camY = clamp(this.sim.p.y - H * 0.71, 0, Math.max(0, r.height - H));
     this.cameras.main.setScroll(this.camX, this.camY);
+    if (r.id === 6)
+      this.layer.add(this.add.image(254, r.floor - 265, 'salt-house').setOrigin(0));
+    for (const p of r.platforms.filter(p => p.depth && r.id !== 6))
+      this.layer.add(this.add.image(p.x, p.y, 'salt-arcade')
+        .setOrigin(0).setDisplaySize(p.w, r.floor - p.y));
     for (const d of r.doors) {
       if (d.edge) continue;
       const wall =
@@ -192,6 +199,13 @@ export class LimboScene extends Phaser.Scene {
       );
       o.setTint(0xcbd0c8);
       if (wall) this.walls.push({ obj: o, key: d.key! });
+      if (d.key === 'lever-salt' && !this.sim.s.doors.includes(d.key) && !d.unlock) {
+        const bolt = this.add.graphics();
+        this.layer.add(bolt);
+        bolt.lineStyle(4, 0x262825).lineBetween(d.x - 14, d.y - 24, d.x + 14, d.y - 19);
+        bolt.lineStyle(1, 0xb5a37e).lineBetween(d.x - 14, d.y - 26, d.x + 14, d.y - 21);
+        bolt.fillStyle(0xb39259).fillRect(d.x + 4, d.y - 22, 5, 6);
+      }
       if (d.unlock) this.addProp(d.x + 23, d.y, 'lamp', 0.6);
     }
     if ([0, 1, 3, 4, 26].includes(r.id)) {
@@ -215,13 +229,13 @@ export class LimboScene extends Phaser.Scene {
       const dock = (r.id === 0 || r.id === 4 || r.id === 26) && p.solid;
       if (p.solid && !dock) {
         const base = this.add
-          .tileSprite(p.x, p.y + 14, p.w, 110, 'stone')
+          .tileSprite(p.x, p.y + 7, p.w, depthOf(p) - 7, 'stone')
           .setOrigin(0);
         base.setTint(0x939398);
         this.layer.add(base);
       }
       const key = dock || p.lift ? 'pier' : 'ledge';
-      const h = p.solid ? (dock ? 59 : 34) : p.lift ? 13 : 22;
+      const h = p.solid ? Math.min(depthOf(p), dock ? 59 : 34) : p.lift ? 13 : 22;
       const o = this.add.tileSprite(p.x, p.y, p.w, h, key).setOrigin(0);
       o.setTileScale(1, h / (key === 'pier' ? 58 : 42));
       this.layer.add(o);
@@ -232,7 +246,7 @@ export class LimboScene extends Phaser.Scene {
       x < r.width - 50;
       x += 189 + (r.id % 3) * 44
     ) {
-      if (!r.platforms.some((p) => p.solid && p.x < x && x < p.x + p.w))
+      if (!r.platforms.some((p) => p.solid && p.y === r.floor && p.x < x && x < p.x + p.w))
         continue;
       if ([0, 1, 2, 5].includes(r.region)) {
         this.addProp(x, r.floor + 1, 'reeds', 0.55 + (x % 7) / 13).setTint(
@@ -340,12 +354,14 @@ export class LimboScene extends Phaser.Scene {
     this.acc += dt;
     let i = 0;
     while (this.acc >= 1 / 120 && i++ < 9 && this.bridge.active()) {
+      const inHitstop = this.sim.hitstop > 0;
       this.sim.tick(1 / 120, {
         held: (a: Action) => this.keys.is(a),
         tap: (a: Action) => this.keys.tap(a),
         released: (a: Action) => this.keys.is(a, this.keys.released),
       });
-      this.keys.finish();
+      // A frozen step reads no gameplay input. Deliver its edges on the next live step.
+      if (!inHitstop) this.keys.finish();
       this.acc -= 1 / 120;
       this.process();
     }
@@ -487,13 +503,13 @@ export class LimboScene extends Phaser.Scene {
     g.clear();
     this.under.clear();
     this.fog.clear();
-    this.camX +=
-      (clamp(p.x - W * 0.45 + p.vx * 0.1, 0, Math.max(0, r.width - W)) -
-        this.camX) *
-      (1 - Math.exp(-dt * 7));
-    this.camY +=
-      (clamp(p.y - H * 0.71, 0, Math.max(0, r.height - H)) - this.camY) *
-      (1 - Math.exp(-dt * 9));
+    const targetX = clamp(p.x - W * 0.48 + clamp(p.vx * 0.22, -42, 42), 0, Math.max(0, r.width - W));
+    this.camX += (targetX - this.camX) * (1 - Math.exp(-dt * 5));
+    const focus = p.y - p.h * 0.45;
+    const relative = focus - this.camY;
+    const targetY = clamp(this.camY + relative - clamp(relative, H * 0.43, H * 0.68),
+      0, Math.max(0, r.height - H));
+    this.camY += (targetY - this.camY) * (1 - Math.exp(-dt * 8));
     const cy = r.height < H ? r.height - H : this.camY;
     this.cameras.main.setScroll(Math.round(this.camX), Math.round(cy));
     this.back.setPosition(
