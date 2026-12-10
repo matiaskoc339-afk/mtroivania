@@ -6,7 +6,7 @@ Un metroidvania de acción para navegador de escritorio. Un joven despierta a or
 
 ## Jugar
 
-Extrae el ZIP y abre **HELL-MORTIS.html** en un navegador de escritorio con teclado y ratón. Este archivo contiene el motor, los gráficos, las fuentes y el audio sintetizado. Para jugar desde un servidor local, usa el proyecto que se describe a continuación o sirve la carpeta compilada con `python -m http.server 3000 --directory dist` y abre `http://localhost:3000`.
+[Descarga HELL-MORTIS.html](https://raw.githubusercontent.com/matiaskoc339-afk/mtroivania/main/HELL-MORTIS.html) o extrae el ZIP del repositorio. Abre **HELL-MORTIS.html** en un navegador de escritorio con teclado y ratón. Este archivo contiene el motor, los gráficos, las fuentes y el audio sintetizado. Para jugar desde un servidor local, usa el proyecto que se describe a continuación o sirve la carpeta compilada con `python -m http.server 3000 --directory dist` y abre `http://localhost:3000`.
 
 Camina a la derecha y habla con Caronte. El primer santuario está en la habitación siguiente. Para conservar la partida, acércate, pulsa **E** y elige **Guardar partida**. Al morir, la barca de Caronte devuelve el mundo al último guardado manual. Sin un guardado de esa partida, la travesía comienza en el muelle. El navegador conserva un único archivo de progreso por origen. Vuelve a la misma dirección y al mismo perfil para continuar.
 
